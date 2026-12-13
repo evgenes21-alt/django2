@@ -1,30 +1,52 @@
-"""
-URL configuration for config project.
-
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/6.0/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
-"""
-
+# Импорт настроек проекта (для MEDIA_URL и MEDIA_ROOT)
 from django.conf import settings
+# Импорт функции для отдачи загруженных файлов (картинок, аватаров)
 from django.conf.urls.static import static
+# Импорт админки Django
 from django.contrib import admin
+# Импорт системы маршрутов
 from django.urls import path, include
-from catalog.views import split_system
+# Импорт перенаправления (редиректа)
+from django.views.generic import RedirectView
+
+# ==================== ГЛАВНЫЕ МАРШРУТЫ ПРОЕКТА ====================
 
 urlpatterns = [
+    # Админ-панель Django
+    # URL: /admin/
+    # Доступ: только суперпользователи (is_staff=True)
     path("admin/", admin.site.urls),
+
+    # Маршруты каталога — подключаются из catalog/urls.py
+    # URL: /catalog/...
+    # Все URL с префиксом /catalog/ передаются в приложение catalog
     path("catalog/", include("catalog.urls")),
-    path("", split_system, name="split_system"),
-] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+    # Маршруты блога — подключаются из blog/urls.py
+    # URL: /blog/...
+    # Все URL с префиксом /blog/ передаются в приложение blog
+    path("blog/", include("blog.urls")),
+
+    # Маршруты авторизации — подключаются из users/urls.py
+    # URL: /users/...
+    # Все URL с префиксом /users/ передаются в приложение users
+    path("users/", include("users.urls")),
+
+    # Главная страница — перенаправление на каталог
+    # URL: /  (корень сайта)
+    # Действие: автоматический редирект на /catalog/
+    path("", RedirectView.as_view(url="/catalog/"), name="home"),
+]
+
+# ==================== ОТДАЧА ЗАГРУЖЕННЫХ ФАЙЛОВ ====================
+
+# Разрешаем отдавать файлы из папки media/ (картинки товаров, аватары)
+# Работает только при DEBUG=True
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+# Аналогия:
+# /admin/ → диспетчерская (только для своих)
+# /catalog/ → склад товаров
+# /blog/ → информационный стенд
+# /users/ → пропускная система
+# / → пересадка на склад

@@ -13,36 +13,40 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 from pathlib import Path
 import os
 
-from django.conf.global_settings import MEDIA_URL, MEDIA_ROOT
+from django.conf.global_settings import MEDIA_URL, MEDIA_ROOT, AUTH_USER_MODEL, LOGIN_URL, LOGIN_REDIRECT_URL, \
+    LOGOUT_REDIRECT_URL, SERVER_EMAIL
 from dotenv import load_dotenv
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
+# «Я знаю, где нахожусь. Это корень проекта — папка DjangoProject.»
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
+# «Секретный ключ шифрования.» Как ключ от сейфа — без него Django не запустится.
+# Хранится в переменной окружения (не в коде)
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.getenv("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True if os.getenv("DEBUG") == "True" else False
-
+# «Режим отладки.» True = показывает ошибки подробно (как мастер-диагностику).
+# False = скрывает ошибки (как для клиента).
 ALLOWED_HOSTS = ["*"]
-
+# «Кому разрешено заезжать.» ["*"] = всем. Это опасно — как дверь без замка.
 
 # Application definition
 load_dotenv(override=True)
 
 INSTALLED_APPS = [
-    "django.contrib.admin",
-    "django.contrib.auth",
-    "django.contrib.contenttypes",
-    "django.contrib.sessions",
-    "django.contrib.messages",
-    "django.contrib.staticfiles",
-    "catalog",
+    "django.contrib.admin", #Админка (панель управления)
+    "django.contrib.auth",   #Система авторизации (вход/выход)
+    "django.contrib.contenttypes",  #Система меток для моделей
+    "django.contrib.sessions",  #Сессии (корзина, авторизация)
+    "django.contrib.messages",  #Сообщения (уведомления)
+    "django.contrib.staticfiles",  #Статика (CSS, JS, картинки)
+    "catalog",  #Наш склад товаров
+    "blog.apps.BlogConfig",  #Наш блог
+    "users",  # Наши пользователи
 ]
 
 MIDDLEWARE = [
@@ -131,3 +135,24 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 MEDIA_URL = "media/"
 
 MEDIA_ROOT = os.path.join(BASE_DIR, "media")
+
+AUTH_USER_MODEL = 'users.User'
+
+LOGIN_REDIRECT_URL = '/'
+
+LOGOUT_REDIRECT_URL = '/'
+
+
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.yandex.ru'
+EMAIL_PORT = 465
+EMAIL_USE_TLS = False
+EMAIL_USE_SSL = True
+EMAIL_HOST_USER = 'evg3niievgen@yandex.ru'
+EMAIL_HOST_PASSWORD = 'rntikqrzhojaltch'
+SERVER_EMAIL = EMAIL_HOST_USER
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+
+LOGIN_URL = 'users:login'
+
+
